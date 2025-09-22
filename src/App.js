@@ -1,3 +1,5 @@
+// This file defines a simple React app with a reusable TextExpander component that shortens long text and lets the user toggle between collapsed and full versions. It works by storing a piece of state called isExpanded, which starts either as false or as defined by the expanded prop. If isExpanded is false, only the first few words of the text (controlled by collapsedNumWords) are shown along with a button labeled Show more…. When the button is clicked, isExpanded flips to true, which updates the text to display the entire content and changes the button label to Show less. Clicking again collapses it back. So, the “Show more/Show less” isn’t a special keyword — it’s just dynamic text switching based on state logic. This makes the component flexible and reusable with props like custom button text, color, or default expanded state.
+import { useState } from "react";
 import "./styles.css";
 
 export default function App() {
@@ -34,6 +36,34 @@ export default function App() {
   );
 }
 
-function TextExpander() {
-  return <div>TODO</div>;
+function TextExpander({
+  collapsedNumWords = 10,
+  expandButtonText = "Show more...",
+  collapseButtonText = "Show less",
+  buttonColor,
+  expanded = false,
+  className,
+  children,
+}) {
+  const [isExpanded, setIsExpanded] = useState(expanded);
+  const displayText = isExpanded
+    ? children
+    : children.split(" ").slice(0, collapsedNumWords).join(" ") + "...";
+
+  const buttonStyle = {
+    background: "none",
+    border: "none",
+    font: "inherit",
+    cursor: "pointer",
+    marginLeft: "6px",
+    color: buttonColor,
+  };
+  return (
+    <div className={className}>
+      <span>{displayText}</span>
+      <button onClick={() => setIsExpanded((exp) => !exp)} style={buttonStyle}>
+        {isExpanded ? collapseButtonText : expandButtonText}
+      </button>
+    </div>
+  );
 }
